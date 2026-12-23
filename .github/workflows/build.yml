@@ -1,5 +1,8 @@
 name: Build and test
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    paths: ["src/**","android/**","apple/**","examples/**","watch/**","tests/**","CMakeLists.txt","Package.swift",".github/workflows/build.yml"]
 permissions:
   contents: read
 jobs:
