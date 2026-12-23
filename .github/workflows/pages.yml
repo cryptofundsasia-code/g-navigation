@@ -21,6 +21,7 @@ jobs:
           node web/check.mjs
           mkdir -p public/web public/watch public/mobile/phone/src/main/assets
           cp index.html public/
+          cp -r privacy public/
           cp web/{app,route,view,sources,context}.mjs web/style.css public/web/
           cp watch/{index.html,app.mjs,receiver.mjs,route.ndjson} public/watch/
           cp mobile/phone/src/main/assets/demo.json public/mobile/phone/src/main/assets/

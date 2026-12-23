@@ -142,7 +142,19 @@ export function viewport(pick,report){
  $('zoomIn').onclick=()=>map?.zoomIn()
  $('zoomOut').onclick=()=>map?.zoomOut()
  window.addEventListener('resize',()=>{if(track)update(track,frame,true)})
- if(window.maplibregl)init()
- else document.querySelector('script[src*="maplibre-gl"]').addEventListener('load',init)
- return {update,markers,add,clear,shade,fit,center:()=>map?.getCenter().toArray()||pins[0]||[106.7,10.77]}
+ function connect(){
+   if(window.maplibregl)return init()
+   for(const url of ['https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap','https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css']){
+     const link=document.createElement('link')
+     link.rel='stylesheet';link.href=url;link.referrerPolicy='no-referrer'
+     document.head.append(link)
+   }
+   const js=document.createElement('script')
+   js.src='https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js'
+   js.referrerPolicy='no-referrer'
+   js.onload=init
+   js.onerror=()=>$('mapstate').textContent='Sơ đồ tuyến · chưa có bản đồ'
+   document.head.append(js)
+ }
+ return {connect,update,markers,add,clear,shade,fit,center:()=>map?.getCenter().toArray()||pins[0]||[106.7,10.77]}
 }

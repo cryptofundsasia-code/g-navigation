@@ -12,3 +12,8 @@ build/
 local.properties
 *.jks
 *.keystore
+.venv/
+__pycache__/
+node_modules/
+*.onnx
+*.npy

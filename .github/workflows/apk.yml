@@ -2,7 +2,7 @@ name: Android and Wear OS debug APK
 on:
   workflow_dispatch:
   push:
-    paths: ['mobile/**','android/**','src/**','CMakeLists.txt','.github/workflows/apk.yml']
+    paths: ['privacy/**','mobile/**','android/**','src/**','CMakeLists.txt','.github/workflows/apk.yml']
 permissions:
   contents: read
 jobs:

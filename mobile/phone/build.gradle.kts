@@ -4,6 +4,7 @@ plugins {
 }
 android {
     namespace = "org.gnav.app"
+    sourceSets.getByName("main").assets.srcDir("../../privacy")
     compileSdk = 35
     ndkVersion = "27.0.12077973"
     externalNativeBuild { cmake { path = file("../../CMakeLists.txt"); version = "3.22.1" } }

@@ -3,17 +3,15 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>G Navigation • Bản đồ và đồng hồ</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="web/style.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" media="print" onload="this.media='all'">
-<script async src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 42 42" width="39" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#006e62"/><path d="M8 30 28 7l4 28-10-10z" fill="white"/></svg>G Navigation</div>
 <nav><button id="settings" data-ico="layers">Dữ liệu</button><button id="credits" data-ico="info">Ghi công</button></nav></header>
 <main>
 <section class="panel">
+<a class="policy" href="./privacy/">Quyền riêng tư</a>
 <div class="row"><h1>Lập lộ trình</h1><button id="reset">Tuyến mẫu</button></div>
 <form id="places">
 <div class="stops">
@@ -49,9 +47,18 @@
 <div id="creditbar"><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
 </section>
 </main>
+<dialog id="consent" aria-labelledby="consentTitle">
+<b>G NAVIGATION · 23/12/2026</b>
+<h2 id="consentTitle">Chọn cách dùng bản đồ</h2>
+<p>Bật trực tuyến để tải bản đồ từ OpenFreeMap, mã và phông chữ từ unpkg và Google Fonts. Các nhà cung cấp có thể nhận địa chỉ IP. Tìm kiếm gửi từ khóa và tâm bản đồ cho Photon hoặc từ khóa và khóa API cho Geoapify. Tính tuyến gửi điểm đi, điểm đến và phương tiện cho Valhalla.</p>
+<p>Bạn có thể dùng tuyến mẫu không kết nối các dịch vụ trên. Tải lại trang để đổi lựa chọn.</p>
+<a href="./privacy/">Đọc chính sách quyền riêng tư</a>
+<button class="primary" id="online">Đồng ý bật trực tuyến</button>
+<button id="offline">Dùng mẫu cục bộ</button>
+</dialog>
 <dialog id="dialog"><form method="dialog"><button aria-label="Đóng">×</button></form>
 <section id="options">
-<h2>Dữ liệu và kết nối</h2>
+<h2>Dữ liệu và kết nối</h2><p><a href="./privacy/">Chính sách quyền riêng tư</a> · <button id="revoke">Đổi lựa chọn kết nối</button></p>
 <p>Tìm kiếm gửi từ khóa và tâm bản đồ đến Photon. Nếu nhập khóa, tìm kiếm dùng Geoapify. Tìm đường gửi hai đầu tuyến và phương tiện tới Valhalla. GPS theo dõi tuyến trên máy. Khi xem bản đồ, máy chủ ô bản đồ có thể nhận biết khu vực đang xem.</p>
 <label>Khóa Geoapify cho phiên này<input id="key" type="password" autocomplete="off" placeholder="Để trống để dùng Photon"></label>
 <label><input type="checkbox" id="terrain"> Đổ bóng địa hình Mapzen</label>

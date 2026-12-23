@@ -97,3 +97,8 @@ main{height:auto;display:flex;flex-direction:column}.stage{order:-1;height:clamp
 aside{transform:scale(.63);right:6px;top:9px}.controls{left:9px;bottom:35px}#mapstate{left:8px;top:8px;font-size:10px;max-width:42%;padding:9px}
 #creditbar{font-size:9px}.metrics strong{font-size:20px}.maplibregl-ctrl-bottom-right{bottom:20px!important}
 }
+.policy{display:block;font-size:12px;margin-bottom:12px}
+#consent{max-width:490px}
+#consent h2{margin-top:15px}
+#consent button{display:block;width:100%;padding:14px;margin-top:12px}
+#offline{border:1px solid #bed0ca}

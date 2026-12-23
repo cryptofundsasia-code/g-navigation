@@ -6,6 +6,7 @@ import {$,viewport,paint} from './view.mjs'
 const report=text=>$('note').textContent=text
 const fields=['from','to'],pins=[],local=new Map()
 const view=viewport(point=>choose(active,point),report)
+let online=false
 let active=0,choice=0,track,frame,playing,watch=null,speech=false,announced=-1,revision=0,dirty=false
 const demo=await fetch('./mobile/phone/src/main/assets/demo.json').then(r=>r.json())
 const nameOf=p=>p[1].toFixed(5)+', '+p[0].toFixed(5)
@@ -77,6 +78,7 @@ async function find(i){
    data.features.filter(f=>f.geometry.type==='Point'&&f.properties.name.toLowerCase().includes(q.toLowerCase())).slice(0,5)
      .forEach(f=>result({point:f.geometry.coordinates,name:f.properties.name}))
  }
+ if(!online)return report('Đang dùng mẫu cục bộ. Tải lại để bật tìm kiếm trực tuyến.')
  report('Đang tìm địa điểm…')
  try{
    const data=await search(q,view.center(),$('key').value.trim())
@@ -94,6 +96,7 @@ $('locate').onclick=()=>{
  navigator.geolocation.getCurrentPosition(({coords:c})=>{if(rev===revision)choose(0,[c.longitude,c.latitude],'Vị trí của tôi')},()=>{if(rev===revision)gpsError()},{enableHighAccuracy:true,timeout:15000})
 }
 $('route').onclick=async()=>{
+ if(!online)return report('Tải lại trang để bật tìm đường trực tuyến.')
  for(let i=0;i<2;i++)if(!pins[i]){active=i;await find(i);return}
  invalidate()
  const rev=revision
@@ -158,6 +161,7 @@ function talk(text){
  sentence.lang='vi-VN';speechSynthesis.cancel();speechSynthesis.speak(sentence)
 }
 $('voice').onclick=()=>{
+ if(!speech && !confirm('Trình duyệt có thể gửi nội dung chỉ dẫn tới dịch vụ giọng nói. Bật đọc chỉ dẫn?'))return
  speech=!speech;$('voice').setAttribute('aria-pressed',String(speech))
  if(speech)talk('Đã bật chỉ dẫn bằng giọng nói')
  else window.speechSynthesis?.cancel()
@@ -243,3 +247,19 @@ $('file').onchange=async e=>{
 }
 $('clear').onclick=()=>{view.clear();local.clear();$('include').checked=false;credits();$('fileStatus').textContent='Đã gỡ các lớp cục bộ.'}
 reset()
+
+function selectAccess(allow){
+ online=allow
+ $('consent').close()
+ if(allow)view.connect()
+ else{
+   for(const id of ['key','terrain','route','locate','voice','zoomIn','zoomOut','fit'])$(id).disabled=true
+   $('mapstate').textContent='Sơ đồ cục bộ'
+   report('Chế độ cục bộ. Chọn Phát thử hoặc tải lại để bật bản đồ trực tuyến.')
+ }
+}
+$('online').onclick=()=>selectAccess(true)
+$('offline').onclick=()=>selectAccess(false)
+$('consent').oncancel=e=>{e.preventDefault();selectAccess(false)}
+$('revoke').onclick=()=>{stop();location.reload()}
+$('consent').showModal()

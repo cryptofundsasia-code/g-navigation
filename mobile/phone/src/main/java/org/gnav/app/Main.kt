@@ -32,16 +32,24 @@ class Main:Activity(){
         status=label("",20f)
         voice=CheckBox(this).apply { text="Đọc chỉ dẫn bằng giọng Việt ngoại tuyến" }
         box.addView(voice)
-        button("Phát thử trên đồng hồ"){launch(true)}
+        button("Chính sách quyền riêng tư"){
+            val html=assets.open("index.html").bufferedReader().use { it.readText() }
+                .substringAfter("<article>").substringBefore("<footer>")
+            val body=TextView(this).apply {
+                text=android.text.Html.fromHtml(html,android.text.Html.FROM_HTML_MODE_COMPACT)
+                textSize=15f;setPadding(36,18,36,18)
+                setTextIsSelectable(true)
+            }
+            android.app.AlertDialog.Builder(this).setView(ScrollView(this).apply { addView(body) })
+                .setPositiveButton("Đóng",null).show()
+        }
+        button("Phát thử trên đồng hồ"){confirmSession(true)}
         button("Nhập tuyến JSON từ web"){
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),7)
         }
         button("Bắt đầu GPS với tuyến đã nhập"){
             if(!route.exists()) Guide.status="Hãy nhập tuyến trước."
-            else if(checkSelfPermission(ACCESS_FINE_LOCATION)!=PERMISSION_GRANTED)
-                requestPermissions(arrayOf(ACCESS_COARSE_LOCATION,ACCESS_FINE_LOCATION)+
-                    (if(Build.VERSION.SDK_INT>=33) arrayOf(POST_NOTIFICATIONS) else emptyArray<String>()),1)
-            else launch(false)
+            else confirmSession(false)
         }
         button("Kết thúc"){stopService(Intent(this,Guide::class.java))}
         button("Xóa tuyến đã lưu"){stopService(Intent(this,Guide::class.java));route.delete();Guide.status="Đã xóa tệp tuyến."}
@@ -52,6 +60,19 @@ class Main:Activity(){
                 .setPositiveButton("Đóng",null).show()
         }
         setContentView(ScrollView(this).apply { addView(box) })
+    }
+    private fun confirmSession(demo:Boolean){
+        val scope=if(demo) "Tuyến mẫu không sử dụng GPS." else
+            "Vị trí chính xác và tốc độ được xử lý trên điện thoại, kể cả khi tắt màn hình, tới khi bạn kết thúc."
+        android.app.AlertDialog.Builder(this).setTitle("Đồng bộ với Wear OS")
+            .setMessage("$scope Chỉ dẫn, tốc độ và sơ đồ quanh bạn sẽ gửi tới thiết bị đã ghép đôi qua Google Play services. Bạn đồng ý bắt đầu phiên này?")
+            .setNegativeButton("Hủy",null)
+            .setPositiveButton("Đồng ý"){_,_ ->
+                if(!demo && checkSelfPermission(ACCESS_FINE_LOCATION)!=PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(ACCESS_COARSE_LOCATION,ACCESS_FINE_LOCATION)+
+                        (if(Build.VERSION.SDK_INT>=33) arrayOf(POST_NOTIFICATIONS) else emptyArray<String>()),1)
+                else launch(demo)
+            }.show()
     }
     private fun launch(demo:Boolean){
         if(Guide.running){Guide.status="Kết thúc phiên trước khi đổi tuyến.";return}

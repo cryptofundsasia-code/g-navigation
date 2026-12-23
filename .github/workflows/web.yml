@@ -1,7 +1,7 @@
 name: Web navigation
 on:
   push:
-    paths: ['web/**','voice/**','index.html','mobile/phone/src/main/assets/**','.github/workflows/web.yml']
+    paths: ['privacy/**','web/**','voice/**','index.html','mobile/phone/src/main/assets/**','.github/workflows/web.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -17,6 +17,7 @@ jobs:
           python3 -m http.server 8200 --bind 127.0.0.1 &
           sleep 1
           CHROME="$(which google-chrome)" node web/browser.cjs
+          CHROME="$(which google-chrome)" node web/privacy.cjs
       - if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[check providers]')
         run: |
           python3 -m http.server 8201 --bind 127.0.0.1 &
