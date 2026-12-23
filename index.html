@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G Navigation • Bản đồ và đồng hồ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="web/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.css" media="print" onload="this.media='all'">
+<script async src="https://unpkg.com/maplibre-gl@5.6.2/dist/maplibre-gl.js"></script>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 42 42" width="39" aria-hidden="true"><rect width="42" height="42" rx="13" fill="#006e62"/><path d="M8 30 28 7l4 28-10-10z" fill="white"/></svg>G Navigation</div>
+<nav><button id="settings" data-ico="layers">Dữ liệu</button><button id="credits" data-ico="info">Ghi công</button></nav></header>
+<main>
+<section class="panel">
+<div class="row"><h1>Lập lộ trình</h1><button id="reset">Tuyến mẫu</button></div>
+<form id="places">
+<div class="stops">
+<div><i></i><input id="from" aria-label="Điểm đi" autocomplete="off" placeholder="Điểm đi hoặc vĩ độ, kinh độ"><button type="button" id="locate" title="Lấy vị trí hiện tại" aria-label="Lấy vị trí hiện tại" data-ico="gps"></button></div>
+<div><i></i><input id="to" aria-label="Điểm đến" autocomplete="off" placeholder="Điểm đến hoặc vĩ độ, kinh độ"><button type="button" id="swap" title="Đổi chiều" aria-label="Đổi chiều" data-ico="swap"></button></div>
+</div>
+<button id="find" data-ico="search">Tìm địa điểm</button>
+<div id="results"></div>
+</form>
+<div id="modes" class="row"><button data-ico="motorcycle">Xe máy</button><button data-ico="auto">Ô tô</button><button data-ico="bicycle">Xe đạp</button><button data-ico="pedestrian">Đi bộ</button></div>
+<button class="primary" id="route" data-ico="route">Tìm đường</button>
+<p id="note" role="status">Chọn ô rồi bấm bản đồ hoặc nhập địa điểm.</p>
+<hr>
+<div class="row"><b id="badge">MÔ PHỎNG</b><button id="voice" data-ico="sound" aria-pressed="false">Giọng nói</button></div>
+<div class="metrics"><div><small>Còn lại</small><strong id="distance"></strong></div><div><small>Thời gian</small><strong id="duration"></strong></div><div><small>Đến lúc</small><strong id="eta"></strong></div></div>
+<input id="progress" type="range" min="0" max="1000" value="0" aria-label="Tiến độ mô phỏng">
+<div class="row actions"><button class="dark" id="play">Phát thử</button><button id="gps" data-ico="gps">Theo GPS</button></div>
+<button id="export" data-ico="download">Xuất tuyến cho Android</button>
+<details><summary>Các bước chỉ đường</summary><ol id="directions"></ol></details>
+</section>
+<section class="stage" aria-label="Bản đồ tuyến">
+<canvas id="schema"></canvas><div id="map"></div>
+<div id="mapstate">Sơ đồ tuyến</div>
+<div class="controls"><button id="fit" title="Xem toàn tuyến" aria-label="Xem toàn tuyến" data-ico="fit"></button><button id="zoomIn" aria-label="Phóng to">+</button><button id="zoomOut" aria-label="Thu nhỏ">−</button></div>
+<aside>
+<div class="row"><b>ĐỒNG HỒ</b><span id="mode">Mẫu</span></div>
+<div class="case"><div class="dial" id="dial">
+<div id="clock"></div><canvas id="mini" width="360" height="164"></canvas>
+<div id="arrow"></div><div id="meters"></div><div id="turn"></div><div id="street"></div><small id="arrival"></small>
+</div></div>
+<div class="row" id="shapes"><button>Tròn</button><button>Vuông</button><button>Vòng đeo</button></div>
+</aside>
+<div id="creditbar"><a href="https://openfreemap.org/">OpenFreeMap</a> · <a href="https://openmaptiles.org/">OpenMapTiles</a> · <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
+</section>
+</main>
+<dialog id="dialog"><form method="dialog"><button aria-label="Đóng">×</button></form>
+<section id="options">
+<h2>Dữ liệu và kết nối</h2>
+<p>Tìm kiếm gửi từ khóa và tâm bản đồ đến Photon. Nếu nhập khóa, tìm kiếm dùng Geoapify. Tìm đường gửi hai đầu tuyến và phương tiện tới Valhalla. GPS theo dõi tuyến trên máy. Khi xem bản đồ, máy chủ ô bản đồ có thể nhận biết khu vực đang xem.</p>
+<label>Khóa Geoapify cho phiên này<input id="key" type="password" autocomplete="off" placeholder="Để trống để dùng Photon"></label>
+<label><input type="checkbox" id="terrain"> Đổ bóng địa hình Mapzen</label>
+<h3>Lớp dữ liệu cục bộ</h3>
+<p>Chọn nguồn rồi mở GeoJSON (WGS84) hoặc JSON camera Đài Loan, tối đa 8 MB. Tệp chỉ nằm trong bộ nhớ của trang.</p>
+<select id="source" aria-label="Nguồn dữ liệu"></select>
+<input id="file" aria-label="Nạp tệp" type="file" accept=".json,.geojson">
+<p id="fileStatus" role="status"></p><button id="clear">Gỡ lớp đã nạp</button>
+<p>Tuyến mẫu chỉ minh họa. Bản thử nghiệm chưa kiểm chứng ngoài đường. Hãy thao tác khi đã dừng an toàn.</p>
+<a href="./watch/">Trình phát NDJSON v1</a> · <a href="https://github.com/cryptofundsasia-code/g-navigation">Mã nguồn và hướng dẫn</a>
+</section>
+<section id="attributions" hidden><h2>Nguồn và giấy phép</h2><p>MIT áp dụng cho mã dự án. Nguồn tùy chọn chỉ được dùng khi có dữ liệu, cấu hình hoặc mô hình phù hợp.</p><div id="list"></div></section>
+</dialog>
+<script type="module" src="web/app.mjs"></script>
+</body></html>
