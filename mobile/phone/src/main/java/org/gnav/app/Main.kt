@@ -9,6 +9,7 @@ import android.widget.*
 import java.io.File
 
 class Main:Activity(){
+    private lateinit var voice:CheckBox
     private lateinit var status:TextView
     private lateinit var route:File
     private val main=Handler(Looper.getMainLooper())
@@ -29,6 +30,8 @@ class Main:Activity(){
         label("G Navigation",30f)
         label("Mở G Navigation trên Wear OS đã ghép đôi. Chỉ dẫn và sơ đồ tuyến sẽ gửi tới đồng hồ. Bản thử nghiệm, hãy kiểm tra khi đang dừng.",16f)
         status=label("",20f)
+        voice=CheckBox(this).apply { text="Đọc chỉ dẫn bằng giọng Việt ngoại tuyến" }
+        box.addView(voice)
         button("Phát thử trên đồng hồ"){launch(true)}
         button("Nhập tuyến JSON từ web"){
             startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),7)
@@ -43,11 +46,16 @@ class Main:Activity(){
         button("Kết thúc"){stopService(Intent(this,Guide::class.java))}
         button("Xóa tuyến đã lưu"){stopService(Intent(this,Guide::class.java));route.delete();Guide.status="Đã xóa tệp tuyến."}
         label("Dữ liệu tuyến © OpenStreetMap contributors • Valhalla",13f)
+        button("Nguồn bản đồ"){
+            val sources=runCatching {Route(route.readText()).credits}.getOrDefault("")
+            android.app.AlertDialog.Builder(this).setTitle("Ghi công").setMessage("© OpenStreetMap contributors · ODbL\nhttps://www.openstreetmap.org/copyright\nValhalla · MIT\n"+sources)
+                .setPositiveButton("Đóng",null).show()
+        }
         setContentView(ScrollView(this).apply { addView(box) })
     }
     private fun launch(demo:Boolean){
         if(Guide.running){Guide.status="Kết thúc phiên trước khi đổi tuyến.";return}
-        startForegroundService(Intent(this,Guide::class.java).putExtra("demo",demo))
+        startForegroundService(Intent(this,Guide::class.java).putExtra("demo",demo).putExtra("voice",voice.isChecked))
     }
     override fun onRequestPermissionsResult(code:Int,permissions:Array<out String>,results:IntArray){
         super.onRequestPermissionsResult(code,permissions,results)
@@ -66,7 +74,7 @@ class Main:Activity(){
             val loaded=Route(text)
             require(!loaded.demo)
             route.writeText(text)
-            "Đã nhập tuyến %.1f km".format(loaded.total/1000)
+            "Đã nhập tuyến %.1f km".format(loaded.total/1000)+"\n"+loaded.credits
         }catch(e:Exception){"Tệp tuyến không hợp lệ hoặc là tuyến mẫu."}
     }
 }

@@ -19,7 +19,7 @@ jobs:
           gradle-version: '8.9'
       - run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-35' 'ndk;27.0.12077973' 'cmake;3.22.1'
-      - run: gradle -p mobile :phone:assembleDebug :wear:assembleDebug --no-daemon
+      - run: gradle -p mobile :phone:testDebugUnitTest :phone:assembleDebug :wear:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: gnav-debug-pair

@@ -48,12 +48,34 @@ class Route(text: String) {
         }
         return progress to error
     }
+    private val backdrop=doc.optJSONArray("lines")
+    private val segments=List((backdrop?.length()?:0).also { require(it<=20000) }) { i ->
+        val line=backdrop!!.getJSONArray(i)
+        IntArray(5){j -> line.getInt(j).also { require(it in -1000000..1000000) } }
+    }
+    val credits=doc.optJSONArray("credits")?.let { items ->
+        (0 until min(2,items.length())).joinToString("\n"){items.getJSONArray(it).getString(0).take(120)}
+    }.orEmpty()
+    fun background(at:Double):org.json.JSONArray {
+        val (cx,cy)=center(at)
+        val out=org.json.JSONArray()
+        for(s in segments){
+            val ax=s[1]-cx;val ay=s[2]-cy;val bx=s[3]-cx;val by=s[4]-cy
+            if(min(ax,bx)>220 || max(ax,bx)< -220 || min(ay,by)>220 || max(ay,by)< -220)continue
+            out.put(s[0]).put(ax.roundToInt()).put(ay.roundToInt()).put(bx.roundToInt()).put(by.roundToInt())
+            if(out.length()>=1500)break
+        }
+        return out
+    }
+    private fun center(at:Double):Pair<Double,Double>{
+        val end=dist.indexOfFirst { it>at }.let { if(it<0) count-1 else it.coerceAtLeast(1) }
+        val t=((at-dist[end-1])/(dist[end]-dist[end-1]).coerceAtLeast(.001)).coerceIn(0.0,1.0)
+        return (x[end-1]+(x[end]-x[end-1])*t) to (y[end-1]+(y[end]-y[end-1])*t)
+    }
     // Local coordinates in metres, relative to the current position.
     fun strip(at:Double): org.json.JSONArray {
         val end=dist.indexOfFirst { it>at }.let { if(it<0) count-1 else it.coerceAtLeast(1) }
-        val t=((at-dist[end-1])/(dist[end]-dist[end-1]).coerceAtLeast(.001)).coerceIn(0.0,1.0)
-        val cx=x[end-1]+(x[end]-x[end-1])*t
-        val cy=y[end-1]+(y[end]-y[end-1])*t
+        val (cx,cy)=center(at)
         val out=org.json.JSONArray().put(0).put(0)
         for(i in end until min(count,end+96)){
             out.put((x[i]-cx).roundToInt()).put((y[i]-cy).roundToInt())

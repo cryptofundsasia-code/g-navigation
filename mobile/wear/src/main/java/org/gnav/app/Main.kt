@@ -40,11 +40,22 @@ class Main:Activity(),DataClient.OnDataChangedListener {
                 else {
                     val line=frame.optJSONArray("line")
                     c.save();c.clipRect(-115f,-154f,115f,-34f)
+                    val bg=frame.optJSONArray("background")
+                    if(bg!=null) for(i in 0 until bg.length()-4 step 5){
+                        val building=bg.getInt(i)==1
+                        p.strokeWidth=if(building)1.5f else 4f
+                        p.color=if(building)Color.rgb(78,93,108) else Color.rgb(106,134,148)
+                        c.drawLine(bg.getInt(i+1)*.55f,-75-bg.getInt(i+2)*.55f,bg.getInt(i+3)*.55f,-75-bg.getInt(i+4)*.55f,p)
+                    }
                     p.color=Color.rgb(76,206,255);p.strokeWidth=8f
                     if(line!=null) for(i in 2 until line.length()-1 step 2)
                         c.drawLine(line.getInt(i-2)*.55f,-75-line.getInt(i-1)*.55f,line.getInt(i)*.55f,-75-line.getInt(i+1)*.55f,p)
                     p.color=Color.GREEN;c.drawCircle(0f,-75f,10f,p);c.restore()
-                    text(frame.optString("label"),5f,32f)
+                    val arrow=when(frame.optString("turn")){
+                        "right"->"↱";"left"->"↰";"keep_left"->"↖";"keep_right"->"↗"
+                        "uturn"->"↶";"roundabout"->"⟳";"exit"->"↗";"merge"->"⤴";else->"↑"
+                    }
+                    text(arrow+" "+frame.optString("label"),5f,32f)
                     text(frame.optString("street").take(24),44f,23f)
                     val eta=SimpleDateFormat("HH:mm",Locale.getDefault()).format(Date(time+1000L*frame.optInt("eta")))
                     text("Đến $eta • "+frame.optInt("remaining")+" m",87f,22f)

@@ -4,7 +4,13 @@ export const turns={
  keep_left:['↖','Giữ trái'],keep_right:['↗','Giữ phải'],roundabout:['⟳','Vào vòng xoay'],
  merge:['⤴','Nhập làn'],exit:['↗','Rời đường'],arrive:['⚑','Đến đích']
 }
-const codes={8:'keep_right',9:'keep_left',10:'keep_right',11:'right',12:'right',13:'uturn',14:'uturn',15:'left',16:'left',17:'keep_left',18:'merge',19:'keep_right',20:'keep_left',21:'exit',22:'keep_left',23:'straight',24:'keep_right',25:'keep_left',26:'merge',27:'roundabout',28:'exit',37:'keep_right',38:'keep_left'}
+// valhalla/valhalla proto/descriptors/directions.proto • DirectionsLeg.Maneuver.Type
+export const codes={
+ 7:'straight',8:'straight',9:'keep_right',10:'right',11:'right',12:'uturn',13:'uturn',
+ 14:'left',15:'left',16:'keep_left',17:'straight',18:'keep_right',19:'keep_left',
+ 20:'keep_right',21:'keep_left',22:'straight',23:'keep_right',24:'keep_left',
+ 25:'merge',26:'roundabout',27:'exit',37:'keep_right',38:'keep_left'
+}
 export function decode(shape){
  if(typeof shape!=='string'||shape.length>1200000)throw Error('Thiếu hình học tuyến')
  let i=0,x=0,y=0
@@ -28,7 +34,8 @@ export function parseRoute(response){
  for(const m of leg.maneuvers){
    const i=m.begin_shape_index
    if(i<=0||i>=points.length-1||i<=steps.at(-1)?.i)continue
-   steps.push({i,turn:codes[m.type]||'straight',street:String(m.street_names?.[0]||m.begin_street_names?.[0]||'').slice(0,80)})
+   if(!Object.hasOwn(codes,m.type))throw Error('Thao tác chưa hỗ trợ trên tuyến này ('+m.type+')')
+   steps.push({i,turn:codes[m.type],street:String(m.street_names?.[0]||m.begin_street_names?.[0]||'').slice(0,80)})
  }
  steps.push({i:points.length-1,turn:'arrive',street:'Điểm đến'})
  return {v:1,demo:false,points,steps,duration:Math.max(1,Math.round(leg.summary.time))}

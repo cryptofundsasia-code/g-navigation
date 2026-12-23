@@ -1,3 +1,4 @@
+import {context} from './context.mjs'
 import {sources,coord,layer,search,requestRoute,modes} from './sources.mjs'
 import {prepare,parseRoute,turns} from './route.mjs'
 import {$,viewport,paint} from './view.mjs'
@@ -196,7 +197,12 @@ $('gps').onclick=()=>{
 $('export').onclick=()=>{
  if(dirty||track.doc.demo)return
  const a=document.createElement('a')
- const blob=new Blob([JSON.stringify({...track.doc,source:'© OpenStreetMap contributors / Valhalla'})],{type:'application/json'})
+ const data={...track.doc,source:'© OpenStreetMap contributors / Valhalla'}
+ if($('include').checked){
+   try{data.lines=context(track,local)}catch(e){report(e.message);return}
+   data.credits=sources.filter(([id])=>['roads','buildings'].includes(id)&&local.has(id)).map(s=>s.slice(1,4))
+ }
+ const blob=new Blob([JSON.stringify(data)],{type:'application/json'})
  if(blob.size>2000000)return report('Tuyến quá lớn để nhập trên điện thoại.')
  a.href=URL.createObjectURL(blob);a.download='gnav-route.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
@@ -235,5 +241,5 @@ $('file').onchange=async e=>{
  }catch(err){$('fileStatus').textContent='Không thể nhập. '+err.message}
  e.target.value=''
 }
-$('clear').onclick=()=>{view.clear();local.clear();credits();$('fileStatus').textContent='Đã gỡ các lớp cục bộ.'}
+$('clear').onclick=()=>{view.clear();local.clear();$('include').checked=false;credits();$('fileStatus').textContent='Đã gỡ các lớp cục bộ.'}
 reset()

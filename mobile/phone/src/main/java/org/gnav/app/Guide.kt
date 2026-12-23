@@ -21,6 +21,8 @@ class Guide:Service(), LocationListener {
     private val trip=Trip((System.currentTimeMillis()%2147483646+1).toInt())
     private var seq=0
     private var progress=0.0
+    private var speaker:android.speech.tts.TextToSpeech?=null
+    private var voiceReady=false
     private var done=false
     private var lastFix=0L
     private var lastSend=0L
@@ -46,6 +48,14 @@ class Guide:Service(), LocationListener {
             else startForeground(1,notify(status))
             route=Route(if(demo) assets.open("demo.json").bufferedReader().use{it.readText()} else File(filesDir,"route.json").readText())
             require(route.demo==demo)
+            if(intent?.getBooleanExtra("voice",false)==true){
+                speaker=android.speech.tts.TextToSpeech(this){result ->
+                    if(result==android.speech.tts.TextToSpeech.SUCCESS){
+                        val localVoice=speaker?.voices?.firstOrNull { it.locale.language=="vi" && !it.isNetworkConnectionRequired }
+                        if(localVoice!=null) voiceReady=speaker?.setVoice(localVoice)==android.speech.tts.TextToSpeech.SUCCESS
+                    }
+                }
+            }
             running=true
             trip.send(++seq,Trip.Event.START)
             if(!demo) getSystemService(LocationManager::class.java).requestLocationUpdates(LocationManager.GPS_PROVIDER,1000L,0f,this)
@@ -92,12 +102,14 @@ class Guide:Service(), LocationListener {
         val meters=(route.meters(step.i)-progress).roundToInt()
         val eta=((if(route.demo)60.0 else route.duration)*remaining/route.total).roundToInt()
         val f=JSONObject(trip.send(++seq,Trip.Event.UPDATE,k+1,step.turn,meters,remaining,eta,speed,0))
-        f.put("line",route.strip(progress)).put("street",step.name)
+        f.put("line",route.strip(progress)).put("background",route.background(progress)).put("street",step.name)
         send(f,labels[step.turn.code]+" · "+meters+" m")
     }
     private fun send(f:JSONObject,label:String){
         val title=(if(route.demo)"Thử • " else "")+label
-        status=title
+        if(f.optBoolean("buzz") && voiceReady) speaker?.speak(
+            label.replace(" m"," mét"),android.speech.tts.TextToSpeech.QUEUE_FLUSH,null,"turn-$seq")
+        status=title+if(speaker!=null && !voiceReady)" • Chưa có giọng Việt ngoại tuyến" else ""
         getSystemService(NotificationManager::class.java).notify(1,notify(title))
         val time=max(System.currentTimeMillis(),lastSend+1)
         lastSend=time
@@ -111,6 +123,9 @@ class Guide:Service(), LocationListener {
         handler.removeCallbacksAndMessages(null)
         getSystemService(LocationManager::class.java).removeUpdates(this)
         if(running && seq>0)send(JSONObject(trip.send(++seq,Trip.Event.STOP)),"Đã kết thúc")
+        speaker?.stop()
+        speaker?.shutdown()
+        speaker=null
         trip.close()
         running=false
         super.onDestroy()

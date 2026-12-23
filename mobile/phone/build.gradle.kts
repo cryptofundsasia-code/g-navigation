@@ -22,3 +22,7 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 dependencies { implementation("com.google.android.gms:play-services-wearable:19.0.0") }
+dependencies {
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+}

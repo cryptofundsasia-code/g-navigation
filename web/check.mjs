@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {layer,modes,sources,requestRoute,search} from './sources.mjs'
-import {decode,prepare,parseRoute} from './route.mjs'
+import {codes,decode,prepare,parseRoute} from './route.mjs'
 const demo=JSON.parse(readFileSync('mobile/phone/src/main/assets/demo.json'))
 const t=prepare(demo)
 assert.equal(t.frame(t.total).remaining,0)
@@ -28,3 +28,17 @@ const route=parseRoute({trip:{legs:[{summary:{time:600},shape:'_p~iF~ps|U_ulLnnq
 assert.equal(prepare(route).frame(0).step.turn,'right')
 assert.deepEqual(route.points[0],[-12.02,3.85])
 console.log('Web route, providers and credits OK')
+
+assert.deepEqual(Object.values(codes),[
+  'straight','straight','keep_right','right','right','uturn','uturn',
+  'left','left','keep_left','straight','keep_right','keep_left','keep_right',
+  'keep_left','straight','keep_right','keep_left','merge','roundabout','exit','keep_right','keep_left'
+])
+assert.equal(codes[26],'roundabout')
+assert.equal(codes[8],'straight')
+import {context} from './context.mjs'
+assert.throws(()=>context(t,new Map()))
+const testRoads=layer('roads',{features:[{geometry:{type:'LineString',coordinates:demo.points}}]})
+const lines=context(t,new Map([['roads',testRoads]]))
+assert.equal(lines.length,demo.points.length-1)
+assert.deepEqual(lines[0].slice(0,3),[0,0,0])

@@ -1,0 +1,32 @@
+name: Publish navigation site
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node web/check.mjs
+          mkdir -p public/web public/watch public/mobile/phone/src/main/assets
+          cp index.html public/
+          cp web/{app,route,view,sources,context}.mjs web/style.css public/web/
+          cp watch/{index.html,app.mjs,receiver.mjs,route.ndjson} public/watch/
+          cp mobile/phone/src/main/assets/demo.json public/mobile/phone/src/main/assets/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - uses: actions/deploy-pages@v4
+        id: deployment
