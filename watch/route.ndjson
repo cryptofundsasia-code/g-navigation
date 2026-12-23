@@ -1,0 +1,8 @@
+{"v":1,"session":42,"seq":1,"state":"active","step":0,"turn":"none","meters":0,"remaining":0,"eta":0,"speed":0,"limit":0,"overspeed":false,"buzz":false}
+{"v":1,"session":42,"seq":2,"state":"active","step":1,"turn":"left","meters":160,"remaining":920,"eta":180,"speed":36,"limit":50,"overspeed":false,"buzz":false}
+{"v":1,"session":42,"seq":3,"state":"active","step":1,"turn":"left","meters":45,"remaining":805,"eta":162,"speed":40,"limit":30,"overspeed":true,"buzz":true}
+{"v":1,"session":42,"seq":4,"state":"paused","step":1,"turn":"left","meters":45,"remaining":805,"eta":162,"speed":0,"limit":30,"overspeed":false,"buzz":false}
+{"v":1,"session":42,"seq":5,"state":"active","step":1,"turn":"left","meters":45,"remaining":805,"eta":162,"speed":0,"limit":30,"overspeed":false,"buzz":false}
+{"v":1,"session":42,"seq":6,"state":"active","step":2,"turn":"right","meters":24,"remaining":80,"eta":18,"speed":15,"limit":30,"overspeed":false,"buzz":true}
+{"v":1,"session":42,"seq":7,"state":"arrived","step":0,"turn":"none","meters":0,"remaining":0,"eta":0,"speed":0,"limit":0,"overspeed":false,"buzz":true}
+{"v":1,"session":42,"seq":8,"state":"ended","step":0,"turn":"none","meters":0,"remaining":0,"eta":0,"speed":0,"limit":0,"overspeed":false,"buzz":false}

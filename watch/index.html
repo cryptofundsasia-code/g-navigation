@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>G Navigation · Mô phỏng đồng hồ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10191b;color:#f7faf6;font:16px system-ui,sans-serif;min-height:100svh;display:grid;place-items:center}
+main{width:min(92%,850px);padding:30px 0}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{border-bottom:1px solid #344448;padding-bottom:19px;font-weight:bold;letter-spacing:.04em}small,footer{color:#afc2c2;font-size:13px;font-weight:400}
+section{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7%;padding:60px 0}
+article{width:min(86vw,366px);margin:auto;container-type:inline-size;aspect-ratio:1;border-radius:50%;background:#050a0b;border:7px solid #304043;box-shadow:0 0 0 2px #58696b,0 18px 45px #0005;display:grid;place-content:center;text-align:center}
+article.flash{animation:pulse .45s}@keyframes pulse{50%{border-color:#c3fa78}}
+#arrow{font: bold 28cqw/1 system-ui;color:#c3fa78}#dist{font:bold 12cqw/1.3 system-ui}#turn{font-size:6cqw}#speed{margin-top:4cqw;font-size:5cqw;color:#afc2c2}#speed.hot{color:#ff9772}
+h1{font-size:clamp(27px,4vw,40px);margin:8px 0 26px}b{color:#c3fa78}p{display:flex;justify-content:space-between;border-bottom:1px solid #344448;padding-bottom:14px;color:#afc2c2}strong{color:white}
+button,label{cursor:pointer;color:white;font:inherit;border:1px solid #526466;background:transparent;padding:12px 16px;border-radius:30px;text-align:center}
+button{flex:1}#play{background:#c3fa78;color:#102211;border-color:transparent;font-weight:bold}label{font-size:13px;padding:8px 14px}label:focus-within{outline:2px solid white}
+input{position:absolute;width:1px;opacity:0}footer{flex-wrap:wrap}#err{color:#ff9772}
+@media(max-width:700px){section{grid-template-columns:1fr;gap:26px;padding:28px 0}main{max-width:420px}article{max-width:290px}h1{margin-bottom:12px}header small{display:none}}
+</style>
+<main>
+<header><span><b>↱</b> G Navigation</span><small>Mô phỏng đồng hồ</small><label>Mở NDJSON<input type="file" id="file" accept=".ndjson,.jsonl,.txt"></label></header>
+<section>
+<article><div id="arrow">◎</div><div id="dist">—</div><div id="turn">Chờ chỉ dẫn</div><div id="speed">— km/h</div></article>
+<div><b id="step">TUYẾN MẪU</b><h1 id="state" aria-live="polite">Đang tải…</h1>
+<p>Còn lại <strong id="left">—</strong></p><p>Thời gian dự kiến <strong id="eta">—</strong></p>
+<p>Cảnh báo rung <strong id="buzz">—</strong></p>
+<div class="row"><button id="play">Phát lại</button><button id="next">Bước tiếp</button></div></div>
+</section>
+<footer><span>Dữ liệu mô phỏng · Xử lý trên thiết bị</span><span id="err" role="alert"></span></footer>
+</main>
+<script type="module" src="./app.mjs"></script>
+</html>

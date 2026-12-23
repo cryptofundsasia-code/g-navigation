@@ -1,0 +1,9 @@
+build/
+.build/
+.swiftpm/
+.cxx/
+*.ndjson.local
+*.apk
+*.xapk
+*.zip
+.DS_Store
